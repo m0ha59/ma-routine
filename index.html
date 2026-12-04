@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ma Routine">
+<meta name="theme-color" content="#FBF5F2">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ma Routine</title>
+<style>
+  :root{
+    --bg:#FBF5F2; --card:#FFFFFF; --ink:#2E2226; --soft:#8C7A80; --line:#EFE4E0;
+    --accent:#D9798A; --accent-2:#F3C7CF;
+    --visage:#E58C9C; --cheveux:#A68BD1; --corps:#E9A86A;
+    --radius:18px;
+    --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; overscroll-behavior-y:none}
+  body{min-height:100vh}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+  input,select,textarea{font:inherit;color:inherit}
+  .serif{font-family:ui-serif,"New York",Georgia,"Times New Roman",serif}
+
+  main{padding:calc(var(--safe-top) + 14px) 18px calc(var(--safe-bot) + 96px);max-width:560px;margin:0 auto}
+
+  /* Header */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:600}
+  h1{margin:2px 0 0;font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+  h2{font-size:20px;margin:0;font-weight:600}
+  .navbtn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:18px;color:var(--soft)}
+  .navbtn:active{transform:scale(.94)}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft)}
+  .pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* Summary card */
+  .summary{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:var(--radius);
+    padding:16px;margin:14px 0 12px;border:1px solid var(--line)}
+  .ring{position:relative;width:76px;height:76px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
+  .summary .txt{flex:1;min-width:0}
+  .summary .big{font-size:17px;font-weight:600}
+  .summary .small{font-size:14px;color:var(--soft);margin-top:2px}
+  .streak{margin-top:8px;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;
+    background:#FFF1E6;color:#B86A2C;padding:4px 10px;border-radius:999px}
+
+  .special{background:linear-gradient(135deg,#FCE3E8,#EFE4FB);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+  .special .t{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9B5B6B}
+  .special .l{margin-top:4px;font-size:15px;font-weight:500}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+
+  /* Sections */
+  .section{margin-top:18px}
+  .section-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+  .section-h .n{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap;margin-left:10px}
+  .list{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden}
+  .item{display:flex;align-items:center;gap:12px;padding:13px 14px;width:100%;text-align:left;border-top:1px solid var(--line)}
+  .item:first-child{border-top:0}
+  .item:active{background:#FBF3F1}
+  .check{width:26px;height:26px;border-radius:50%;border:2px solid #DCCBC7;flex:none;display:grid;place-items:center;transition:all .18s}
+  .check svg{opacity:0;transform:scale(.6);transition:all .18s}
+  .item.done .check{background:var(--c,var(--accent));border-color:var(--c,var(--accent))}
+  .item.done .check svg{opacity:1;transform:scale(1)}
+  .item .body{flex:1;min-width:0}
+  .item .name{font-size:16px;font-weight:500;transition:color .18s}
+  .item.done .name{color:var(--soft);text-decoration:line-through;text-decoration-color:#CDBDB9}
+  .item .meta{font-size:12.5px;color:var(--soft);margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--c)}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:#F7ECEA;color:#9B5B6B}
+  .chev{color:#CDBDB9;font-size:20px}
+
+  .empty{text-align:center;color:var(--soft);padding:28px 16px;background:var(--card);border-radius:var(--radius);border:1px dashed var(--line);margin-top:16px}
+  .done-banner{text-align:center;margin-top:18px;padding:16px;border-radius:var(--radius);background:#EAF6EE;color:#3C7A52;font-weight:600}
+
+  /* Calendar */
+  .cal{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);padding:12px 10px 10px;margin-top:14px}
+  .cal-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .wd{text-align:center;font-size:11px;font-weight:700;color:var(--soft);padding-bottom:4px}
+  .day{aspect-ratio:1/1.08;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;font-weight:500;position:relative}
+  .day.out{opacity:.25}
+  .day.today .num{background:var(--ink);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+  .day.sel{outline:2px solid var(--accent);outline-offset:-2px}
+  .day .num{width:28px;height:28px;display:grid;place-items:center}
+  .day .dots{display:flex;gap:2px;height:6px}
+  .day .dots i{width:5px;height:5px;border-radius:50%;background:var(--c)}
+  .day.p1{background:#FBE9EC}.day.p2{background:#F7D3DA}.day.p3{background:#F1B6C2}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:10px 4px 0}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+
+  /* Tab bar */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 8px calc(var(--safe-bot) + 8px);z-index:10}
+  nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#B5A5A9;padding:4px 14px}
+  nav.tabs button.on{color:var(--accent)}
+  nav.tabs svg{width:24px;height:24px}
+
+  /* Buttons */
+  .btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;font-size:16px;text-align:center}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:#fff;color:#C2453C;border:1px solid #F1D2CF}
+  .btn:active{transform:scale(.98)}
+  .add{margin-top:16px}
+
+  /* Sheet */
+  .scrim{position:fixed;inset:0;background:rgba(46,34,38,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-radius:24px 24px 0 0;z-index:21;
+    max-height:92vh;overflow-y:auto;padding:10px 18px calc(var(--safe-bot) + 18px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto}
+  .sheet.open{transform:none}
+  .grab{width:40px;height:5px;border-radius:3px;background:#E2D5D1;margin:0 auto 12px}
+  .field{margin-top:16px}
+  .field label.l{display:block;font-size:13px;font-weight:700;color:var(--soft);margin:0 4px 6px;letter-spacing:.03em}
+  .input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;outline:none}
+  .input:focus{border-color:var(--accent)}
+  .seg{display:flex;background:#F1E7E4;border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;padding:9px 6px;border-radius:9px;font-size:14px;font-weight:600;color:var(--soft)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .days{display:flex;gap:6px;justify-content:space-between}
+  .days button{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--soft)}
+  .days button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row{display:flex;gap:10px;align-items:center}
+  .hint{font-size:13px;color:var(--soft);margin:8px 4px 0}
+  .actions{display:grid;gap:10px;margin-top:22px}
+
+  .settings{margin-top:28px}
+  .settings .list .item{font-size:15px}
+  .toast{position:fixed;left:50%;bottom:calc(var(--safe-bot) + 88px);transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;transition:all .25s;z-index:30;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+    Aujourd'hui
+  </button>
+  <button data-tab="cal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    Calendrier
+  </button>
+  <button data-tab="routine">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>
+    Ma routine
+  </button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+/* ---------- Constantes ---------- */
+const CATS = {
+  visage:  {label:'Visage',  color:'var(--visage)'},
+  cheveux: {label:'Cheveux', color:'var(--cheveux)'},
+  corps:   {label:'Corps',   color:'var(--corps)'},
+};
+const MOMENTS = [
+  {id:'matin', label:'Matin', icon:'☀️'},
+  {id:'jour',  label:'Dans la journée', icon:'🌤️'},
+  {id:'soir',  label:'Soir', icon:'🌙'},
+];
+const WD_SHORT = ['D','L','M','M','J','V','S']; // index = getDay()
+const WD_NAMES = ['dim','lun','mar','mer','jeu','ven','sam'];
+const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const DAYS_FULL = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const KEY = 'ma-routine-v1';
+
+/* ---------- Dates ---------- */
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const todayStr = () => fmt(new Date());
+const addDays = (s,n) => { const d=parse(s); d.setDate(d.getDate()+n); return fmt(d); };
+const diffDays = (a,b) => { const A=parse(a),B=parse(b);
+  return Math.round((Date.UTC(B.getFullYear(),B.getMonth(),B.getDate())-Date.UTC(A.getFullYear(),A.getMonth(),A.getDate()))/864e5); };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- Routine d'exemple ---------- */
+function sampleSteps(){
+  const t = todayStr();
+  const S = (name,cat,moment,freq,note='') => ({id:uid(),name,cat,moment,freq,note});
+  return [
+    S('Nettoyant doux','visage','matin',{type:'daily'}),
+    S('Sérum vitamine C','visage','matin',{type:'daily'}),
+    S('Crème hydratante','visage','matin',{type:'daily'}),
+    S('Crème solaire SPF 50','visage','matin',{type:'daily'}),
+    S('Démaquillage','visage','soir',{type:'daily'}),
+    S('Nettoyant','visage','soir',{type:'daily'}),
+    S('Rétinol','visage','soir',{type:'weekdays',days:[1,3,5]}),
+    S('Crème de nuit','visage','soir',{type:'daily'}),
+    S('Masque visage','visage','soir',{type:'weekdays',days:[3,0]},'Argile ou hydratant'),
+    S('Gommage visage','visage','soir',{type:'weekdays',days:[6]}),
+    S('Shampoing + après-shampoing','cheveux','matin',{type:'interval',every:3,start:t}),
+    S('Huile sur les pointes','cheveux','soir',{type:'daily'}),
+    S('Masque cheveux','cheveux','jour',{type:'weekdays',days:[0]}),
+    S('Bain d\'huile','cheveux','soir',{type:'weekdays',days:[6]}),
+    S('Crème corps','corps','soir',{type:'daily'}),
+    S('Gommage corps','corps','soir',{type:'weekdays',days:[3,6]}),
+    S('Baume à lèvres','corps','jour',{type:'daily'}),
+  ];
+}
+
+/* ---------- Stockage ---------- */
+let mem = null;
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){ if(mem) return mem; }
+  return {steps:sampleSteps(), log:{}};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ mem = state; }
+}
+let state = load();
+save();
+
+/* ---------- Logique ---------- */
+function isDue(step, ds){
+  const f = step.freq || {type:'daily'};
+  if(f.type==='daily') return true;
+  if(f.type==='weekdays') return (f.days||[]).includes(parse(ds).getDay());
+  if(f.type==='interval'){ const d = diffDays(f.start||ds, ds); const n=Math.max(1,+f.every||1); return d>=0 && d%n===0; }
+  return false;
+}
+const isSpecial = s => (s.freq?.type||'daily')!=='daily';
+function freqLabel(s){
+  const f = s.freq||{type:'daily'};
+  if(f.type==='daily') return 'Tous les jours';
+  if(f.type==='weekdays'){
+    const order=[1,2,3,4,5,6,0]; const d=order.filter(x=>(f.days||[]).includes(x));
+    if(d.length===7) return 'Tous les jours';
+    return d.length? d.map(x=>WD_NAMES[x]).join(', ') : 'Aucun jour';
+  }
+  if(f.type==='interval') return +f.every===1 ? 'Tous les jours' : `Tous les ${f.every} jours`;
+  return '';
+}
+const dueSteps = ds => state.steps.filter(s=>isDue(s,ds));
+const doneSet = ds => new Set(state.log[ds]||[]);
+function progress(ds){
+  const due = dueSteps(ds); const done = doneSet(ds);
+  const n = due.filter(s=>done.has(s.id)).length;
+  return {n, total:due.length, pct: due.length? n/due.length : 0};
+}
+function streak(){
+  let d = todayStr(), count = 0;
+  if(progress(d).pct<1) d = addDays(d,-1);
+  for(let i=0;i<730;i++){
+    const p = progress(d);
+    if(p.total===0){ d=addDays(d,-1); continue; }
+    if(p.pct<1) break;
+    count++; d = addDays(d,-1);
+  }
+  return count;
+}
+function toggle(ds,id){
+  const arr = state.log[ds] ? [...state.log[ds]] : [];
+  const i = arr.indexOf(id);
+  if(i>=0) arr.splice(i,1); else arr.push(id);
+  if(arr.length) state.log[ds]=arr; else delete state.log[ds];
+  save();
+}
+
+/* ---------- UI state ---------- */
+const ui = { tab:'today', day: todayStr(), filter:'all', calMonth: todayStr().slice(0,7), calSel: todayStr() };
+const $app = document.getElementById('app');
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+function dayTitle(ds){
+  const d=parse(ds), t=todayStr();
+  const rel = ds===t ? "Aujourd'hui" : ds===addDays(t,-1) ? 'Hier' : ds===addDays(t,1) ? 'Demain' : DAYS_FULL[d.getDay()];
+  return {rel, full:`${DAYS_FULL[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`};
+}
+
+function ringSVG(pct, size=76, stroke=8){
+  const r=(size-stroke)/2, c=2*Math.PI*r;
+  return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#F3E6E3" stroke-width="${stroke}" fill="none"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="url(#g)" stroke-width="${stroke}" fill="none" stroke-linecap="round"
+   stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" style="transition:stroke-dashoffset .4s"/>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#E58C9C"/><stop offset="1" stop-color="#A68BD1"/></linearGradient></defs></svg>`;
+}
+
+/* ---------- Vue : Aujourd'hui ---------- */
+function renderToday(){
+  const ds = ui.day, t = dayTitle(ds), p = progress(ds), done = doneSet(ds);
+  const due = dueSteps(ds);
+  const specials = due.filter(isSpecial);
+  const st = streak();
+  const shown = due.filter(s=> ui.filter==='all' || s.cat===ui.filter);
+
+  let html = `
+  <div class="top">
+    <button class="navbtn" data-act="prev" aria-label="Jour précédent">‹</button>
+    <div style="text-align:center;flex:1">
+      <div class="eyebrow">${esc(t.rel)}</div>
+      <h1 class="serif" style="font-size:24px">${esc(t.full)}</h1>
+    </div>
+    <button class="navbtn" data-act="next" aria-label="Jour suivant">›</button>
+  </div>
+  ${ds!==todayStr()?`<div style="text-align:center;margin-top:6px"><button class="pill" data-act="gotoday">Revenir à aujourd'hui</button></div>`:''}
+
+  <div class="summary">
+    <div class="ring">${ringSVG(p.pct)}<div class="val">${Math.round(p.pct*100)}%</div></div>
+    <div class="txt">
+      <div class="big">${p.total? `${p.n} sur ${p.total} soins faits` : 'Rien de prévu'}</div>
+      <div class="small">${p.total && p.n===p.total ? 'Tout est fait, bravo 💖' : p.total ? `Encore ${p.total-p.n} à faire` : 'Profite de ta journée'}</div>
+      ${st>0?`<div class="streak">🔥 ${st} jour${st>1?'s':''} d'affilée</div>`:''}
+    </div>
+  </div>`;
+
+  if(specials.length){
+    html += `<div class="special"><div class="t">✨ Soins spéciaux du jour</div>
+      <div class="l">${specials.map(s=>esc(s.name)).join(' · ')}</div></div>`;
+  }
+
+  html += `<div class="chips">
+    ${[['all','Tout'],...Object.entries(CATS).map(([k,v])=>[k,v.label])].map(([k,l])=>{
+      const n = k==='all'? due.length : due.filter(s=>s.cat===k).length;
+      return `<button class="pill ${ui.filter===k?'on':''}" data-filter="${k}">${l} <span style="opacity:.6">${n}</span></button>`;}).join('')}
+  </div>`;
+
+  if(!state.steps.length){
+    html += `<div class="empty">Ta routine est vide.<br><br><button class="pill on" data-tabgo="routine">Ajouter mes soins</button></div>`;
+  } else if(!shown.length){
+    html += `<div class="empty">Aucun soin prévu ${ui.filter==='all'?'ce jour-là':'dans cette catégorie'}.</div>`;
+  } else {
+    for(const m of MOMENTS){
+      const items = shown.filter(s=>s.moment===m.id);
+      if(!items.length) continue;
+      const nd = items.filter(s=>done.has(s.id)).length;
+      html += `<div class="section"><div class="section-h"><h2>${m.icon} ${m.label}</h2><span class="n">${nd}/${items.length}</span></div><div class="list">`;
+      for(const s of items){
+        const c = CATS[s.cat]?.color||'var(--accent)';
+        html += `<button class="item ${done.has(s.id)?'done':''}" data-toggle="${s.id}" style="--c:${c}">
+          <span class="check">${CHECK}</span>
+          <span class="body"><div class="name">${esc(s.name)}</div>
+            <div class="meta"><span class="dot"></span>${CATS[s.cat]?.label||''}${isSpecial(s)?` <span class="tag">${esc(freqLabel(s))}</span>`:''}${s.note?` · ${esc(s.note)}`:''}</div></span>
+        </button>`;
+      }
+      html += `</div></div>`;
+    }
+    if(p.total && p.n===p.total) html += `<div class="done-banner">Routine complète ✨ Tu prends soin de toi.</div>`;
+  }
+  $app.innerHTML = html;
+}
+
+/* ---------- Vue : Calendrier ---------- */
+function renderCal(){
+  const [y,m] = ui.calMonth.split('-').map(Number);
+  const first = new Date(y,m-1,1);
+  const startOffset = (first.getDay()+6)%7; // lundi en premier
+  const start = fmt(new Date(y,m-1,1-startOffset));
+  const t = todayStr();
+
+  let cells = '';
+  for(let i=0;i<42;i++){
+    const ds = addDays(start,i), d = parse(ds);
+    if(i>=35 && d.getMonth()!==m-1) break;
+    const out = d.getMonth()!==m-1;
+    const p = ds<=t ? progress(ds) : null;
+    const lvl = p && p.total ? (p.pct>=1?3 : p.pct>=.5?2 : p.pct>0?1:0) : 0;
+    const sp = dueSteps(ds).filter(isSpecial);
+    const cats = [...new Set(sp.map(s=>s.cat))];
+    cells += `<button class="day ${out?'out':''} ${ds===t?'today':''} ${ds===ui.calSel?'sel':''} ${lvl?'p'+lvl:''}" data-cal="${ds}">
+      <span class="num">${d.getDate()}</span>
+      <span class="dots">${cats.map(c=>`<i style="--c:${CATS[c].color}"></i>`).join('')}</span></button>`;
+  }
+
+  const sel = ui.calSel, st = dayTitle(sel), sp = dueSteps(sel).filter(isSpecial);
+  const pSel = progress(sel);
+
+  // à venir (7 jours)
+  let upcoming = '';
+  for(let i=0;i<7;i++){
+    const ds = addDays(t,i), list = dueSteps(ds).filter(isSpecial);
+    if(!list.length) continue;
+    const dt = dayTitle(ds);
+    upcoming += `<div class="item" style="cursor:default"><span class="body">
+      <div class="name">${esc(i<2?dt.rel:dt.full)}</div>
+      <div class="meta">${list.map(s=>`<span class="dot" style="--c:${CATS[s.cat].color}"></span>${esc(s.name)}`).join('&nbsp;&nbsp;')}</div></span></div>`;
+  }
+
+  $app.innerHTML = `
+  <div class="eyebrow">Calendrier</div>
+  <h1 class="serif">Mes soins</h1>
+
+  <div class="cal">
+    <div class="cal-h">
+      <button class="navbtn" data-act="mprev">‹</button>
+      <h2 class="serif" style="text-transform:capitalize">${MONTHS[m-1]} ${y}</h2>
+      <button class="navbtn" data-act="mnext">›</button>
+    </div>
+    <div class="grid">${['L','M','M','J','V','S','D'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
+    <div class="legend">
+      ${Object.values(CATS).map(c=>`<span><span class="dot" style="--c:${c.color}"></span>${c.label}</span>`).join('')}
+      <span><span style="width:12px;height:12px;border-radius:4px;background:#F1B6C2;display:inline-block"></span>Routine complète</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-h"><h2>${esc(st.rel===st.full.split(' ')[0]?st.full:st.rel+' · '+st.full)}</h2>
+      ${sel<=t && pSel.total?`<span class="n">${Math.round(pSel.pct*100)}% fait</span>`:''}</div>
+    <div class="list">
+      ${sp.length ? sp.map(s=>`<div class="item" style="cursor:default"><span class="dot" style="--c:${CATS[s.cat].color};width:10px;height:10px"></span>
+        <span class="body"><div class="name">${esc(s.name)}</div><div class="meta">${CATS[s.cat].label} · ${MOMENTS.find(x=>x.id===s.moment)?.label}</div></span></div>`).join('')
+        : `<div class="item" style="cursor:default;color:var(--soft)">Pas de soin spécial ce jour-là, juste la routine habituelle.</div>`}
+    </div>
+    <button class="btn ghost add" data-open="${sel}">Ouvrir la checklist de ce jour</button>
+  </div>
+
+  <div class="section">
+    <div class="section-h"><h2>À venir cette semaine</h2></div>
+    <div class="list">${upcoming || `<div class="item" style="cursor:default;color:var(--soft)">Aucun soin spécial prévu.</div>`}</div>
+  </div>`;
+}
+
+/* ---------- Vue : Ma routine ---------- */
+function renderRoutine(){
+  let html = `<div class="eyebrow">Réglages</div><h1 class="serif">Ma routine</h1>
+  <p class="hint" style="margin-left:0">Touche un soin pour le modifier : son nom, le moment, les jours…</p>`;
+  for(const [k,c] of Object.entries(CATS)){
+    const items = state.steps.filter(s=>s.cat===k);
+    html += `<div class="section"><div class="section-h"><h2><span class="dot" style="--c:${c.color};width:10px;height:10px;margin-right:6px"></span>${c.label}</h2><span class="n">${items.length}</span></div><div class="list">`;
+    if(!items.length) html += `<div class="item" style="cursor:default;color:var(--soft)">Aucun soin</div>`;
+    const order = {matin:0,jour:1,soir:2};
+    for(const s of [...items].sort((a,b)=>order[a.moment]-order[b.moment])){
+      const mo = MOMENTS.find(x=>x.id===s.moment);
+      html += `<button class="item" data-edit="${s.id}"><span class="body"><div class="name">${esc(s.name)}</div>
+        <div class="meta">${mo.icon} ${mo.label} · ${esc(freqLabel(s))}</div></span><span class="chev">›</span></button>`;
+    }
+    html += `</div></div>`;
+  }
+  html += `<button class="btn add" data-edit="new">+ Ajouter un soin</button>
+  <div class="settings section"><div class="section-h"><h2>Sauvegarde</h2></div>
+    <div class="list">
+      <button class="item" data-act="export"><span class="body"><div class="name">Exporter mes données</div><div class="meta">Un fichier de secours, à garder dans Fichiers</div></span><span class="chev">›</span></button>
+      <button class="item" data-act="import"><span class="body"><div class="name">Restaurer une sauvegarde</div><div class="meta">Remplace la routine et l'historique actuels</div></span><span class="chev">›</span></button>
+      <button class="item" data-act="reset"><span class="body"><div class="name" style="color:#C2453C">Tout effacer</div><div class="meta">Repartir d'une routine vide</div></span></button>
+    </div>
+  </div>`;
+  $app.innerHTML = html;
+}
+
+/* ---------- Éditeur (feuille) ---------- */
+const $sheet = document.getElementById('sheet'), $scrim = document.getElementById('scrim');
+let draft = null;
+function openEditor(id){
+  const s = id==='new' ? null : state.steps.find(x=>x.id===id);
+  draft = s ? JSON.parse(JSON.stringify(s)) : {id:null,name:'',cat:'visage',moment:'matin',freq:{type:'daily'},note:''};
+  if(!draft.freq.days) draft.freq.days = [];
+  if(!draft.freq.every) draft.freq.every = 3;
+  if(!draft.freq.start) draft.freq.start = todayStr();
+  renderEditor();
+  $sheet.classList.add('open'); $scrim.classList.add('open');
+}
+function closeEditor(){ $sheet.classList.remove('open'); $scrim.classList.remove('open'); document.activeElement?.blur(); }
+function renderEditor(){
+  const d = draft, f = d.freq;
+  const seg = (name, opts, cur) => `<div class="seg">${opts.map(([v,l])=>`<button data-seg="${name}" data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
+  $sheet.innerHTML = `<div class="grab"></div>
+    <h2 class="serif" style="font-size:22px">${d.id?'Modifier le soin':'Nouveau soin'}</h2>
+    <div class="field"><label class="l">NOM</label><input class="input" id="f-name" placeholder="Ex. Masque à l'argile" value="${esc(d.name)}"></div>
+    <div class="field"><label class="l">CATÉGORIE</label>${seg('cat',Object.entries(CATS).map(([k,v])=>[k,v.label]),d.cat)}</div>
+    <div class="field"><label class="l">MOMENT</label>${seg('moment',[['matin','☀️ Matin'],['jour','🌤️ Journée'],['soir','🌙 Soir']],d.moment)}</div>
+    <div class="field"><label class="l">FRÉQUENCE</label>${seg('ftype',[['daily','Tous les jours'],['weekdays','Certains jours'],['interval','Tous les X jours']],f.type)}
+      ${f.type==='weekdays'?`<div class="days" style="margin-top:12px">${[1,2,3,4,5,6,0].map(x=>`<button data-wd="${x}" class="${f.days.includes(x)?'on':''}">${WD_SHORT[x]}</button>`).join('')}</div>
+        <p class="hint">Idéal pour les masques et gommages : choisis les jours.</p>`:''}
+      ${f.type==='interval'?`<div class="row" style="margin-top:12px"><span>Tous les</span><input class="input" id="f-every" type="number" inputmode="numeric" min="1" max="60" value="${f.every}" style="width:80px;text-align:center"><span>jours</span></div>
+        <div class="field" style="margin-top:12px"><label class="l">À PARTIR DU</label><input class="input" id="f-start" type="date" value="${f.start}"></div>
+        <p class="hint">Ex. shampoing tous les 3 jours : choisis la date du prochain.</p>`:''}
+    </div>
+    <div class="field"><label class="l">NOTE (FACULTATIF)</label><input class="input" id="f-note" placeholder="Ex. produit, quantité…" value="${esc(d.note)}"></div>
+    <div class="actions">
+      <button class="btn" data-act="savestep">Enregistrer</button>
+      ${d.id?`<button class="btn danger" data-act="delstep">Supprimer ce soin</button>`:''}
+      <button class="btn ghost" data-act="close">Annuler</button>
+    </div>`;
+}
+function readInputs(){
+  const g = id => document.getElementById(id);
+  if(g('f-name')) draft.name = g('f-name').value;
+  if(g('f-note')) draft.note = g('f-note').value;
+  if(g('f-every')) draft.freq.every = Math.max(1, Math.min(60, parseInt(g('f-every').value)||1));
+  if(g('f-start')) draft.freq.start = g('f-start').value || todayStr();
+}
+$sheet.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.seg){
+    readInputs();
+    const v=b.dataset.v;
+    if(b.dataset.seg==='cat') draft.cat=v;
+    if(b.dataset.seg==='moment') draft.moment=v;
+    if(b.dataset.seg==='ftype') draft.freq.type=v;
+    renderEditor(); return;
+  }
+  if(b.dataset.wd!==undefined){
+    readInputs();
+    const x=+b.dataset.wd, i=draft.freq.days.indexOf(x);
+    i>=0? draft.freq.days.splice(i,1) : draft.freq.days.push(x);
+    renderEditor(); return;
+  }
+  const a = b.dataset.act;
+  if(a==='close') closeEditor();
+  if(a==='savestep'){
+    readInputs();
+    if(!draft.name.trim()){ toast('Donne un nom au soin'); document.getElementById('f-name').focus(); return; }
+    if(draft.freq.type==='weekdays' && !draft.freq.days.length){ toast('Choisis au moins un jour'); return; }
+    const f = draft.freq;
+    const freq = f.type==='daily'?{type:'daily'} : f.type==='weekdays'?{type:'weekdays',days:[...f.days]} : {type:'interval',every:f.every,start:f.start};
+    const step = {id:draft.id||uid(), name:draft.name.trim(), cat:draft.cat, moment:draft.moment, freq, note:draft.note.trim()};
+    const i = state.steps.findIndex(s=>s.id===step.id);
+    if(i>=0) state.steps[i]=step; else state.steps.push(step);
+    save(); closeEditor(); render(); toast(i>=0?'Soin modifié':'Soin ajouté');
+  }
+  if(a==='delstep'){
+    if(!confirm(`Supprimer « ${draft.name} » ?`)) return;
+    state.steps = state.steps.filter(s=>s.id!==draft.id);
+    save(); closeEditor(); render(); toast('Soin supprimé');
+  }
+});
+$scrim.addEventListener('click', closeEditor);
+
+/* ---------- Événements principaux ---------- */
+$app.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.toggle){ toggle(ui.day,d.toggle); render(); return; }
+  if(d.filter){ ui.filter=d.filter; render(); return; }
+  if(d.cal){ ui.calSel=d.cal; render(); return; }
+  if(d.open){ ui.day=d.open; setTab('today'); return; }
+  if(d.edit){ openEditor(d.edit); return; }
+  if(d.tabgo){ setTab(d.tabgo); return; }
+  switch(d.act){
+    case 'prev': ui.day=addDays(ui.day,-1); break;
+    case 'next': ui.day=addDays(ui.day,1); break;
+    case 'gotoday': ui.day=todayStr(); break;
+    case 'mprev': case 'mnext': {
+      const [y,m]=ui.calMonth.split('-').map(Number); const nd=new Date(y,m-1+(d.act==='mnext'?1:-1),1);
+      ui.calMonth=fmt(nd).slice(0,7); break; }
+    case 'export': exportData(); return;
+    case 'import': document.getElementById('importFile').click(); return;
+    case 'reset':
+      if(!confirm('Effacer toute ta routine et ton historique ?')) return;
+      state={steps:[],log:{}}; save(); toast('Tout est effacé'); break;
+  }
+  render();
+});
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const name = `ma-routine-${todayStr()}.json`;
+  const file = new File([blob], name, {type:'application/json'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:'Sauvegarde Ma Routine'}).catch(()=>{});
+  } else {
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+}
+document.getElementById('importFile').addEventListener('change', async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(!Array.isArray(data.steps) || typeof data.log!=='object') throw 0;
+    state = {steps:data.steps, log:data.log||{}}; save(); render(); toast('Sauvegarde restaurée');
+  }catch{ toast('Fichier invalide'); }
+  e.target.value='';
+});
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(b) setTab(b.dataset.tab);
+});
+function setTab(t){
+  ui.tab=t;
+  if(t==='cal'){ ui.calSel = ui.day; ui.calMonth = ui.day.slice(0,7); }
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  render(); window.scrollTo(0,0);
+}
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800);
+}
+function render(){
+  if(ui.tab==='today') renderToday();
+  else if(ui.tab==='cal') renderCal();
+  else renderRoutine();
+}
+
+// Passage à minuit / retour dans l'appli : on se recale sur le bon jour
+let lastToday = todayStr();
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && todayStr()!==lastToday){
+    if(ui.day===lastToday) ui.day=todayStr();
+    lastToday=todayStr(); render();
+  }
+});
+
+const startTab = location.hash.slice(1);
+if(['today','cal','routine'].includes(startTab)) setTab(startTab); else render();
+
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
